@@ -5,7 +5,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=qtbase
-PKG_BASE:=6.10
+PKG_BASE:=6.11
 PKG_BUGFIX:=3
 PKG_VERSION:=$(PKG_BASE).$(PKG_BUGFIX)
 PKG_RELEASE:=1
@@ -14,7 +14,7 @@ PKG_SOURCE:=$(PKG_NAME)-everywhere-src-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:= \
 	https://download.qt.io/official_releases/qt/$(PKG_BASE)/$(PKG_VERSION)/submodules/ \
 	https://master.qt.io/archive/qt/$(PKG_BASE)/$(PKG_VERSION)/submodules/
-PKG_HASH:=383dc907816338f0cba72088a524c07458dfc69ce684ca9132fcc4fe91c24b0b
+PKG_HASH:=46de0710b594945a5d446ae44354daa386141c6903c53781b2ca547bc62f8f8f
 
 HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/$(PKG_NAME)-everywhere-src-$(PKG_VERSION)
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-everywhere-src-$(PKG_VERSION)
@@ -34,6 +34,8 @@ CMAKE_INSTALL:=1
 include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
+
+STRIP:=$(TARGET_CROSS)strip $(call qstrip,$(CONFIG_STRIP_ARGS))
 
 define Package/qtbase/Default
   SECTION:=libs
@@ -129,15 +131,30 @@ CMAKE_OPTIONS += \
 	-DQT_FEATURE_icu=OFF \
 	-DQT_FEATURE_mimetype=ON \
 	-DQT_FEATURE_permissions=OFF \
+	-DQT_FEATURE_hijricalendar=OFF \
+	-DQT_FEATURE_islamiccivilcalendar=OFF \
+	-DQT_FEATURE_jalalicalendar=OFF \
+	-DQT_FEATURE_animation=OFF \
+	-DQT_FEATURE_gestures=OFF \
+	-DQT_FEATURE_proxymodel=OFF \
+	-DQT_FEATURE_stringlistmodel=OFF \
+	-DQT_FEATURE_backtrace=OFF \
 	-DQT_FEATURE_network=ON \
 	-DQT_FEATURE_openssl=ON \
 	-DQT_FEATURE_openssl_linked=ON \
 	-DINPUT_openssl=linked \
+	-DQT_FEATURE_liburing=OFF \
 	-DQT_FEATURE_libproxy=OFF \
 	-DQT_FEATURE_gssapi=OFF \
+	-DQT_FEATURE_dtls=OFF \
+	-DQT_FEATURE_ocsp=OFF \
+	-DQT_FEATURE_sctp=OFF \
+	-DQT_FEATURE_brotli=OFF \
+	-DQT_FEATURE_topleveldomain=OFF \
 	-DQT_FEATURE_sql=ON \
 	-DQT_FEATURE_system_sqlite=ON \
 	-DQT_FEATURE_sql_sqlite=ON \
+	-DQT_FEATURE_sqlmodel=OFF \
 	-DQT_FEATURE_sql_db2=OFF \
 	-DQT_FEATURE_sql_ibase=OFF \
 	-DQT_FEATURE_sql_mysql=OFF \

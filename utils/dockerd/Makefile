@@ -45,6 +45,7 @@ define Package/dockerd
     +IPV6:ip6tables \
     +IPV6:kmod-ipt-nat6 \
     +KERNEL_SECCOMP:libseccomp \
+    +kmod-ipt-conntrack \
     +kmod-ipt-nat \
     +kmod-ipt-physdev \
     +kmod-nf-ipvs \
