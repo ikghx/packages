@@ -8,13 +8,13 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=UDPspeeder
-PKG_VERSION:=20260730
+PKG_VERSION:=20261202.0
 PKG_RELEASE:=1
 
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_VERSION:=b6a1b5941d9ebb6ef4f6866abdf1e03a47b99b2d
+PKG_SOURCE_VERSION:=$(PKG_VERSION)
 PKG_SOURCE_URL:=https://github.com/wangyu-/UDPspeeder
-PKG_MIRROR_HASH:=b9a0f3beb1b4e70ae21b6558de222ca1d7f541d41bc6c9b5b131a7b0bf53fba0
+PKG_MIRROR_HASH:=63982a9780d7b628dc50e07be9337da2e38956f710a49468289ce0bb6c543075
 
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
@@ -30,7 +30,7 @@ define Package/UDPspeeder
   CATEGORY:=Network
   TITLE:=UDP Network Speed-Up Tool
   URL:=https://github.com/wangyu-/UDPspeeder
-  DEPENDS:=+libstdcpp
+  DEPENDS:=+libstdcpp +librt
 endef
 
 define Package/UDPspeeder/description
