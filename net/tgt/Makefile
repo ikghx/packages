@@ -4,12 +4,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=tgt
-PKG_VERSION:=1.0.98
+PKG_VERSION:=1.0.99
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/fujita/tgt/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=1167005b20f18a3a4c6171e309156e8ac6d0ccc1c2a7687baf605764f473fc94
+PKG_HASH:=8ef848c86d117f43cb6a3d7bfd6d65ac0ecd653b791f2ccb8b2a1742ca944094
 
 PKG_MAINTAINER:=Maxim Storchak <m.storchak@gmail.com>
 PKG_LICENSE:=GPL-2.0-only

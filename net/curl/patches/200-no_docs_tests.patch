@@ -1,3 +1,7 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Florian Fainelli <florian@openwrt.org>
+Date: Tue, 29 Jul 2008 10:22:38 +0000
+Subject: [PATCH] Do not compile and generate curl tests and docs
 --- a/Makefile.am
 +++ b/Makefile.am
 @@ -96,7 +96,7 @@ ETAGS_ARGS = $(CURL_ETAGS_FILES)
