@@ -8,12 +8,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=collectd
-PKG_VERSION:=5.12.3
+PKG_VERSION:=5.13.4
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
 PKG_SOURCE_URL:=https://github.com/collectd/collectd/releases/download/collectd-$(PKG_VERSION)
-PKG_HASH:=1a5afdcbece746da4818aae4cb7c7b08d28daf8703b8b41e4b80be69b883d419
+PKG_HASH:=fb203a8ca242e815a31470abbe19e3f0dd9e0bb53300ba6c485a6d5a32016de6
 
 PKG_FIXUP:=autoreconf
 PKG_REMOVE_FILES:=aclocal.m4 libltdl/aclocal.m4
@@ -52,6 +52,7 @@ COLLECTD_PLUGINS_DISABLED:= \
 	dpdkstat \
 	dpdk_telemetry \
 	drbd \
+	epics \
 	fhcount \
 	genericjmx \
 	gmond \
@@ -80,6 +81,7 @@ COLLECTD_PLUGINS_DISABLED:= \
 	memcachec \
 	memcached \
 	mic \
+	mmc \
 	monitorus \
 	multimeter \
 	netapp \
@@ -101,6 +103,7 @@ COLLECTD_PLUGINS_DISABLED:= \
 	pinba \
 	procevent \
 	python \
+	ras \
 	redfish \
 	redis \
 	rrdcached \
@@ -139,6 +142,7 @@ COLLECTD_PLUGINS_SELECTED:= \
 	ascent \
 	bind \
 	chrony \
+	connectivity \
 	conntrack \
 	contextswitch \
 	cpu \
@@ -208,6 +212,7 @@ COLLECTD_PLUGINS_SELECTED:= \
 	vmem \
 	wireless \
 	write_graphite \
+	write_homeassistant \
 	write_http \
 	write_prometheus
 
@@ -454,6 +459,7 @@ $(eval $(call BuildPlugin,apcups,apcups status input,apcups,))
 $(eval $(call BuildPlugin,ascent,ascent status input,ascent,+PACKAGE_collectd-mod-ascent:libcurl +PACKAGE_collectd-mod-ascent:libxml2))
 $(eval $(call BuildPlugin,bind,BIND server/zone input,bind,+PACKAGE_collectd-mod-bind:libcurl +PACKAGE_collectd-mod-bind:libxml2))
 $(eval $(call BuildPlugin,chrony,chrony status input,chrony,))
+$(eval $(call BuildPlugin,connectivity,network interface up/down input,connectivity,+PACKAGE_collectd-mod-connectivity:libmnl))
 $(eval $(call BuildPlugin,conntrack,connection tracking table size input,conntrack,))
 $(eval $(call BuildPlugin,contextswitch,context switch input,contextswitch,))
 $(eval $(call BuildPlugin,cpu,CPU input,cpu,))
@@ -524,6 +530,7 @@ $(eval $(call BuildPlugin,users,user logged in status input,users,))
 $(eval $(call BuildPlugin,vmem,virtual memory usage input,vmem,))
 $(eval $(call BuildPlugin,wireless,wireless status input,wireless,))
 $(eval $(call BuildPlugin,write-graphite,Carbon/Graphite output,write_graphite,+PACKAGE_collectd-mod-write-graphite:libpthread))
+$(eval $(call BuildPlugin,write-homeassistant,Home Assistant MQTT discovery output,write_homeassistant,+PACKAGE_collectd-mod-write-homeassistant:libmosquitto))
 $(eval $(call BuildPlugin,write-http,HTTP POST output,write_http,+PACKAGE_collectd-mod-write-http:libcurl))
 $(eval $(call BuildPlugin,write-prometheus,Prometheus output,write_prometheus,+PACKAGE_collectd-mod-write-prometheus:libprotobuf-c +PACKAGE_collectd-mod-write-prometheus:libmicrohttpd))
 

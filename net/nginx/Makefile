@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2012-2016 OpenWrt.org
+# Copyright (C) 2012-2026 OpenWrt.org
 #
 # This is free software, licensed under the GNU General Public License v2.
 # See /LICENSE for more information.
@@ -246,18 +246,18 @@ define Package/nginx-mod-lua-resty-core
 endef
 
 define Package/nginx-mod-lua-resty-lrucache/install
-	$(INSTALL_DIR) $(1)/usr/lib/lua/resty/lrucache
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/nginx-mod-lua-resty-lrucache/lib/resty/*.lua $(1)/usr/lib/lua/resty
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/nginx-mod-lua-resty-lrucache/lib/resty/lrucache/*.lua $(1)/usr/lib/lua/resty/lrucache
+	$(INSTALL_DIR) $(1)/usr/share/lua/resty/lrucache
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/nginx-mod-lua-resty-lrucache/lib/resty/*.lua $(1)/usr/share/lua/resty
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/nginx-mod-lua-resty-lrucache/lib/resty/lrucache/*.lua $(1)/usr/share/lua/resty/lrucache
 endef
 
 define Package/nginx-mod-lua-resty-core/install
-	$(INSTALL_DIR) $(1)/usr/lib/lua/ngx/ssl
-	$(INSTALL_DIR) $(1)/usr/lib/lua/resty/core
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/nginx-mod-lua-resty-core/lib/ngx/*.lua $(1)/usr/lib/lua/ngx
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/nginx-mod-lua-resty-core/lib/ngx/ssl/*.lua $(1)/usr/lib/lua/ngx/ssl
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/nginx-mod-lua-resty-core/lib/resty/*.lua $(1)/usr/lib/lua/resty
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/nginx-mod-lua-resty-core/lib/resty/core/*.lua $(1)/usr/lib/lua/resty/core
+	$(INSTALL_DIR) $(1)/usr/share/lua/ngx/ssl
+	$(INSTALL_DIR) $(1)/usr/share/lua/resty/core
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/nginx-mod-lua-resty-core/lib/ngx/*.lua $(1)/usr/share/lua/ngx
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/nginx-mod-lua-resty-core/lib/ngx/ssl/*.lua $(1)/usr/share/lua/ngx/ssl
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/nginx-mod-lua-resty-core/lib/resty/*.lua $(1)/usr/share/lua/resty
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/nginx-mod-lua-resty-core/lib/resty/core/*.lua $(1)/usr/share/lua/resty/core
 endef
 
 define Download/nginx-mod-headers-more
@@ -269,18 +269,51 @@ define Download/nginx-mod-headers-more
 endef
 
 define Download/nginx-mod-brotli
-  SOURCE_DATE:=2020-04-23
-  SOURCE_VERSION:=25f86f0bac1101b6512135eac5f93c49c63609e3
+  SOURCE_DATE:=2026-10-22
+  SOURCE_VERSION:=53e0fb55f250f48fe80c0ddbf6c0f7103cdbaae1
   URL:=https://github.com/google/ngx_brotli.git
-  MIRROR_HASH:=680c56be79e7327cb8df271646119333d2f6965a3472bc7043721625fa4488f5
+  MIRROR_HASH:=81ae251115a60f0885f8f4afb1692d656909c7908595f7c67d4723d9559ab50b
   PROTO:=git
 endef
 
+ifeq ($(CONFIG_EXTERNAL_TOOLCHAIN),)
+  nginx_cmake_tool=$(firstword $(TOOLCHAIN_BIN_DIRS))/$(1)
+else
+  nginx_cmake_tool=$(shell command -v $(1))
+endif
+
+define Module/nginx-mod-brotli/build
+	$(INSTALL_DIR) $(PKG_BUILD_DIR)/nginx-mod-brotli/deps/brotli/out
+	(cd $(PKG_BUILD_DIR)/nginx-mod-brotli/deps/brotli/out && \
+		$(STAGING_DIR_HOST)/bin/cmake \
+			-DCMAKE_SYSTEM_NAME=Linux \
+			-DCMAKE_SYSTEM_VERSION=1 \
+			-DCMAKE_SYSTEM_PROCESSOR=$(ARCH) \
+			-DCMAKE_BUILD_TYPE=Release \
+			-DCMAKE_C_FLAGS_RELEASE="-DNDEBUG" \
+			-DCMAKE_C_COMPILER="$(call nginx_cmake_tool,$(TARGET_CC_NOCACHE))" \
+			$(if $(CONFIG_CCACHE),-DCMAKE_C_COMPILER_LAUNCHER="$(STAGING_DIR_HOST)/bin/ccache") \
+			-DCMAKE_AR="$(call nginx_cmake_tool,$(TARGET_AR))" \
+			-DCMAKE_RANLIB="$(call nginx_cmake_tool,$(TARGET_RANLIB))" \
+			-DCMAKE_C_FLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
+			-DCMAKE_EXE_LINKER_FLAGS="$(TARGET_LDFLAGS)" \
+			-DBUILD_SHARED_LIBS=OFF \
+			-DBROTLI_BUNDLED_MODE=ON \
+			-DBROTLI_BUILD_TOOLS=OFF \
+			-DBROTLI_DISABLE_TESTS=ON \
+			.. && \
+		$(MAKE) $(PKG_JOBS) brotlienc \
+	)
+endef
+ifneq ($(CONFIG_PACKAGE_nginx-mod-brotli),)
+  Hooks/Configure/Pre += Module/nginx-mod-brotli/build
+endif
+
 define Download/nginx-mod-rtmp
-  SOURCE_DATE:=2018-12-07
-  SOURCE_VERSION:=f0ea62342a4eca504b311cd5df910d026c3ea4cf
-  URL:=https://github.com/ut0mt8/nginx-rtmp-module.git
-  MIRROR_HASH:=9c98d886ae4ea3708bb0bca55f8df803418a407e0ffc6df56341bd76ad39cba8
+  SOURCE_DATE:=2025-07-05
+  SOURCE_VERSION:=4b0fc161e135e3f15527d8b8c41f55b45672e26b
+  URL:=https://github.com/dvershinin/nginx-rtmp-module.git
+  MIRROR_HASH:=9bb10b97c7f7967020763200b7255b86ac32821ed553ba80828931523c050651
   PROTO:=git
 endef
 
@@ -341,10 +374,10 @@ define Download/nginx-mod-ubus
 endef
 
 define Download/nginx-mod-njs
-  SOURCE_DATE:=2026-06-23
-  SOURCE_VERSION:=ad60b62c3b4ca6339ca19c19ceed8c942dbe575d
+  SOURCE_DATE:=2026-12-10
+  SOURCE_VERSION:=d2dc8a98c2ada798a799b4c989f5bbd34a94db0f
   URL:=https://github.com/nginx/njs.git
-  MIRROR_HASH:=ea265197ca4e360aa1538626e694e7da5db9d77bfb5669f16a49e472ba7f847c
+  MIRROR_HASH:=b0dc4135224ac730326cf6f19ee92e60b4f1022476f161a086673eba1277f35c
   PROTO:=git
 endef
 
@@ -502,8 +535,8 @@ CONFIGURE_ARGS += \
 	$(if $(call IsEnabled,NGINX_HTTP_REAL_IP),--with-http_realip_module) \
 	$(if $(call IsEnabled,NGINX_HTTP_SECURE_LINK),--with-http_secure_link_module) \
 	$(if $(call IsEnabled,NGINX_HTTP_SUB),--with-http_sub_module) \
-	$(if $(CONFIG_PACKAGE_nginx-mod-stream),--with-stream=dynamic --with-stream_ssl_module --with-stream_ssl_preread_module) \
-	$(if $(call IsEnabled,NGINX_STREAM_REAL_IP),--with-stream_realip_module) \
+	$(if $(CONFIG_PACKAGE_nginx-mod-stream),--with-stream=dynamic --with-stream_ssl_module --with-stream_ssl_preread_module \
+		$(if $(call IsEnabled,NGINX_STREAM_REAL_IP),--with-stream_realip_module)) \
 	$(if $(CONFIG_PACKAGE_nginx-mod-naxsi),--add-dynamic-module=$(PKG_BUILD_DIR)/nginx-mod-naxsi/naxsi_src) \
 	$(if $(CONFIG_PACKAGE_nginx-mod-njs),--add-dynamic-module=$(PKG_BUILD_DIR)/nginx-mod-njs/nginx) \
 	$(foreach m,$(filter-out lua-resty-core lua-resty-lrucache naxsi njs,$(PKG_MOD_EXTRA)), \
@@ -514,7 +547,7 @@ $(eval $(call BuildPackage,nginx-full))
 $(eval $(call BuildPackage,nginx-mod-luci))
 $(eval $(call BuildPackage,nginx-mod-lua-resty-lrucache))
 $(eval $(call BuildPackage,nginx-mod-lua-resty-core))
-$(eval $(call BuildModule,stream,+@NGINX_STREAM_CORE_MODULE, \
+$(eval $(call BuildModule,stream,, \
 	ngx_stream, Add support for NGINX request streaming.))
 $(eval $(call BuildModule,lua,+nginx-mod-lua-resty-core,ngx_http_lua, \
 	Enable Lua module (luajit2 based, OpenResty patches)))
@@ -532,7 +565,7 @@ $(eval $(call BuildModule,brotli,,ngx_http_brotli_filter ngx_http_brotli_static,
 	Add support for brotli compression module.))
 $(eval $(call BuildModule,naxsi,,ngx_http_naxsi, \
 	Enable NAXSI module.))
-$(eval $(call BuildModule,geoip2,+@NGINX_STREAM_CORE_MODULE +nginx-mod-stream +libmaxminddb,ngx_http_geoip2 ngx_stream_geoip2, \
+$(eval $(call BuildModule,geoip2,+nginx-mod-stream +libmaxminddb,ngx_http_geoip2 ngx_stream_geoip2, \
 	Enable MaxMind GeoIP2 module.))
 $(eval $(call BuildModule,njs,+zlib +libxml2 +libxslt +libpcre2,ngx_http_js, \
 	Enable NJS module.))
