@@ -9,9 +9,9 @@ PKG_VERSION:=2027.01.01
 PKG_RELEASE:=1
 
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/pymumu/smartdns.git
-PKG_SOURCE_VERSION:=38c75479779cc60646178ba850ce6687c414be17
-PKG_MIRROR_HASH:=4b0afab6f6092281ac16c8d5c8313695dc15c0ea50799a4efdc476294314d308
+PKG_SOURCE_URL:=https://github.com/smartdns/smartdns.git
+PKG_SOURCE_VERSION:=dba9b1e9a68cc09c9211de884e20c35ca77f973e
+PKG_MIRROR_HASH:=994fcda86691a9f6df36df5803e969dc1414707cdae6b657a511947621f2e2e1
 
 PKG_MAINTAINER:=Nick Peng <pymumu@gmail.com>
 PKG_LICENSE:=GPL-3.0-or-later
@@ -26,16 +26,7 @@ RUST_PKG_FEATURES:=build-release
 RUST_PKG_LOCKED:=0
 
 include $(INCLUDE_DIR)/package.mk
-include ../../lang/rust/rust-values.mk
-
-RUST_PKG_BUILD_DEPENDS:=$(addprefix PACKAGE_smartdns-ui:,$(RUST_PKG_BUILD_DEPENDS))
 include ../../lang/rust/rust-package.mk
-
-CARGO_PKG_ARGS:=
-CARGO_PKG_VARS+= \
-	WITH_ZLIB=0 \
-	TARGET_CFLAGS="$(filter-out -O%,$(TARGET_CFLAGS)) $(RUSTC_CFLAGS)" \
-	BINDGEN_EXTRA_CLANG_ARGS="--sysroot=$(TOOLCHAIN_ROOT_DIR)"
 
 MAKE_PATH:=src
 MAKE_VARS+= VER=$(PKG_VERSION) WITH_ZLIB=0
@@ -63,7 +54,7 @@ endef
 define Package/smartdns-ui
   $(call Package/smartdns/Default)
   TITLE+= dashboard
-  DEPENDS:=+smartdns $(RUST_PKG_DEPENDS) @!i386
+  DEPENDS:=+smartdns $(RUST_ARCH_DEPENDS) @!i386
 endef
 
 define Package/smartdns-ui/description
@@ -82,9 +73,9 @@ endef
 define Download/smartdns-webui
   PROTO:=git
   URL:=https://github.com/pymumu/smartdns-webui.git
-  SOURCE_DATE:=2026-07-29
-  SOURCE_VERSION:=1c06fee693434ec7c71f06010d3f87416baba9f0
-  MIRROR_HASH:=1b718d1288f6ddbdd80e3a948dda1693fd7bc8079fdb65be121f64f23ce53849
+  SOURCE_DATE:=2026-12-26
+  SOURCE_VERSION:=67605469753e20aec4aab355e69e8b8d9398c9b9
+  MIRROR_HASH:=40acfe5011a5f0a889ef8a3d15382a24be1b6030023d312311f401240d2aa10a
   SUBDIR:=smartdns-webui-$$$$(subst -,.,$$$$(SOURCE_DATE))~$$$$(call version_abbrev,$$$$(SOURCE_VERSION))
   FILE:=$$(SUBDIR).tar.zst
 endef
@@ -104,8 +95,25 @@ define Build/Compile
 	$(call Build/Compile/Default)
 
 ifneq ($(CONFIG_PACKAGE_smartdns-ui),)
-	cd $(PKG_BUILD_DIR)/smartdns-webui && npm install && npm run build
-	$(call Build/Compile/Cargo/Build,plugin/smartdns-ui)
+	( \
+		pushd $(PKG_BUILD_DIR) ; \
+		pushd smartdns-webui ; \
+		npm install ; \
+		npm run build ; \
+		popd ; \
+		pushd plugin/smartdns-ui ; \
+		$(CARGO_PKG_CONFIG_VARS) \
+		MAKEFLAGS="$(PKG_JOBS)" \
+		WITH_ZLIB=0 \
+		TARGET_CFLAGS="$(filter-out -O%,$(TARGET_CFLAGS)) $(RUSTC_CFLAGS)" \
+		BINDGEN_EXTRA_CLANG_ARGS="--sysroot=$(TOOLCHAIN_ROOT_DIR)" \
+		cargo build -v --profile $(CARGO_PKG_PROFILE) \
+		$(if $(strip $(RUST_PKG_FEATURES)),--features "$(strip $(RUST_PKG_FEATURES))") \
+		$(if $(filter --jobserver%,$(PKG_JOBS)),,-j1) \
+		$(CARGO_PKG_ARGS) ; \
+		popd ; \
+		popd ; \
+	)
 endif
 endef
 
@@ -118,8 +126,7 @@ define Package/smartdns/install
 	$(INSTALL_CONF) $(PKG_BUILD_DIR)/package/openwrt/blacklist-ip.conf $(1)/etc/smartdns/blacklist-ip.conf
 	$(INSTALL_CONF) $(PKG_BUILD_DIR)/package/openwrt/custom.conf $(1)/etc/smartdns/custom.conf
 	$(INSTALL_CONF) ./files/smartdns.conf $(1)/etc/config/smartdns
-	$(INSTALL_DIR) $(1)/lib/upgrade/keep.d $(1)/usr/share/smartdns
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/package/openwrt/files/usr/share/smartdns/subscription.sh $(1)/usr/share/smartdns/subscription.sh
+	$(INSTALL_DIR) $(1)/lib/upgrade/keep.d
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/package/openwrt/files/lib/upgrade/smartdns.sh $(1)/lib/upgrade/smartdns.sh
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/package/openwrt/files/lib/upgrade/keep.d/smartdns $(1)/lib/upgrade/keep.d/smartdns
 endef
