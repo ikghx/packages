@@ -48,9 +48,6 @@ define Package/sing-box/config
 		config SINGBOX_WITH_ACME
 			bool "Build with ACME TLS certificate issuer support"
 
-		config SINGBOX_WITH_CCM
-			bool "Build with Claude Code Multiplexer service support"
-
 		config SINGBOX_WITH_CLASH_API
 			bool "Build with Clash API support"
 			default y
@@ -70,9 +67,6 @@ define Package/sing-box/config
 		config SINGBOX_WITH_GVISOR
 			bool "Build with gVisor support"
 			default y
-
-		config SINGBOX_WITH_OCM
-			bool "Build with OpenAI Codex Multiplexer service support"
 
 		config SINGBOX_WITH_OPENCONNECT
 			bool "Build with OpenConnect client support"
@@ -106,14 +100,12 @@ endef
 
 PKG_CONFIG_DEPENDS:= \
 	CONFIG_SINGBOX_WITH_ACME \
-	CONFIG_SINGBOX_WITH_CCM \
 	CONFIG_SINGBOX_WITH_CLASH_API \
 	CONFIG_SINGBOX_WITH_CLOUDFLARED \
 	CONFIG_SINGBOX_WITH_DHCP \
 	CONFIG_SINGBOX_WITH_EMBEDDED_TOR \
 	CONFIG_SINGBOX_WITH_GRPC \
 	CONFIG_SINGBOX_WITH_GVISOR \
-	CONFIG_SINGBOX_WITH_OCM \
 	CONFIG_SINGBOX_WITH_OPENCONNECT \
 	CONFIG_SINGBOX_WITH_OPENVPN \
 	CONFIG_SINGBOX_WITH_QUIC \
@@ -141,6 +133,7 @@ GO_PKG_TAGS:=$(subst $(space),$(comma),$(strip \
 	$(if $(CONFIG_SINGBOX_WITH_UTLS),with_utls) \
 	$(if $(CONFIG_SINGBOX_WITH_V2RAY_API),with_v2ray_api) \
 	$(if $(CONFIG_SINGBOX_WITH_WIREGUARD),with_wireguard) \
+	http2legacy \
 	badlinkname \
 	tfogo_checklinkname0 \
 ))
